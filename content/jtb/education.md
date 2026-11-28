@@ -11,6 +11,11 @@ Activities & societies: Tennis Team Inter-School Sport Captain, Table Tennis Tea
 
 ### Licenses & certifications
 
+**Amazon Web Services (Nov 2026):**
+- AWS Certified Machine Learning Engineer
+- AWS Certified Data Engineer
+- AWS Certified Generative AI Developer
+
 **Amazon Web Services (Oct 2026):**
 - AWS Certified AI Practitioner
 

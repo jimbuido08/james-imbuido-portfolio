@@ -280,6 +280,24 @@ const educationEntries: TimelineEntry[] = [
 
 const certificationEntries: TimelineEntry[] = [
   {
+    period: "Nov 2026",
+    title: "AWS Certified Machine Learning Engineer",
+    organisation: "Amazon Web Services (AWS)",
+    href: "https://www.credly.com/badges/e634b030-1f7a-48de-b679-710e51c24fdf",
+  },
+  {
+    period: "Nov 2026",
+    title: "AWS Certified Data Engineer",
+    organisation: "Amazon Web Services (AWS)",
+    href: "https://www.credly.com/badges/a6fc67ea-6134-4d34-8afa-a5625823ad15",
+  },
+  {
+    period: "Nov 2026",
+    title: "AWS Certified Generative AI Developer",
+    organisation: "Amazon Web Services (AWS)",
+    href: "https://www.credly.com/badges/75231415-4b1e-4ff0-909c-612d1c26e3b0",
+  },
+  {
     period: "Oct 2026",
     title: "AWS Certified AI Practitioner",
     organisation: "Amazon Web Services (AWS)",
