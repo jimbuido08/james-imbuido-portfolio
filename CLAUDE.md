@@ -20,11 +20,17 @@ Degradation is load-bearing: hero copy is server-rendered (crawlable, no-JS), th
 
 ## Commands
 
-Standard Next.js App Router app, npm only (§14, §28 Phase 0): `npm install`; `npm run dev` (dev server, http://localhost:3000); `npm run build` (production build + type-check); `npm run start`; `npm run lint` (ESLint flat config); `npm run format` / `npm run format:check` (Prettier; `*.md` docs excluded by `.prettierignore`); `npm run kb:sync` (chunk + re-embed changed `content/jtb/` sections into the hosted chunk-level `jtb_chunks` pgvector table via the `jtb-embed` edge function — `--check` reports drift, exit 1 when out of date; needs `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, never set the service key in Vercel). Run `kb:sync` after editing `content/jtb/` or retrieval serves a stale snapshot. No test framework by design; "done" is defined by the acceptance checklist in §32, not by test coverage.
+Standard Next.js App Router app, npm only (§14, §28 Phase 0): `npm install`; `npm run dev` (dev server, http://localhost:3000); `npm run build` (production build + type-check — type-checks everything in tsconfig's include, so `scripts/` and `training/` too); `npm run start`; `npm run lint` (ESLint flat config); `npm run format` / `npm run format:check` (Prettier; `*.md` docs excluded by `.prettierignore`); `npm run kb:sync` (chunk + re-embed changed `content/jtb/` sections into the hosted chunk-level `jtb_chunks` pgvector table via the `jtb-embed` edge function — `--check` reports drift, exit 1 when out of date; needs `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, never set the service key in Vercel). Run `kb:sync` after editing `content/jtb/` or retrieval serves a stale snapshot.
+
+Model-artifact and audit gates (all wired into CI): `npm run verify:chess-model` / `verify:llm-model` / `verify:storyteller-model` / `verify:voice-model` — golden-fixture parity over the committed artifacts (architecture and gate numbers per feature in `docs/notes/`); `npm run models:wasm` — re-copy the pinned onnxruntime-web wasm runtime into `public/models/ort/` (CI fails if the committed runtime drifts from the caret-pinned package); `npm run audit:gate` — `scripts/audit-check.mjs` wraps `npm audit --omit=dev` with documented, per-advisory exemptions (an unactionable advisory is recorded once with its reasoning instead of blocking every PR); this gate is what drives the periodic `next` bumps; `npm run smoke:voice` — local ORT feasibility timings for the voice graphs (not CI).
+
+No test framework by design; "done" is defined by the acceptance checklist in §32, not by test coverage. `.env.example` documents every env var (the typed seam is `lib/config.ts`). `CONTEXT.md` is the subordinate working snapshot ("where the code actually is right now") — if it disagrees with this file, it is stale: update it.
+
+**CI** (`.github/workflows/`): `ci.yml` runs lint, `format:check`, `build`, the ORT-wasm drift check (`models:wasm` + `git diff --exit-code`), the chess/llm/storyteller parity gates, and `audit:gate`; the voice gate lives in `voice-parity.yml` (the only one needing LFS); CodeQL in `codeql.yml`. CI never deploys — Vercel's Git integration owns preview → production. The CI build deliberately runs with **no env vars**: `lib/config.ts` accessors throw at call time and no page reads one while prerendering — if `npm run build` ever starts demanding secrets, a page has begun reading config at build time.
 
 ## What this project is
 
-A personal data-science portfolio whose homepage is a full-screen 3D "Data Universe" (React Three Fiber): a central data core representing James, orbited by nodes for About, Experience, AI/ML, JTB (a chatbot), and Chess AI. Nodes are navigation — clicking one transitions the camera into the matching section.
+A personal data-science portfolio whose homepage is a full-screen 3D "Data Universe" (React Three Fiber): a central data core representing James, orbited by eight navigation nodes (About, Experience, AI/ML, JTB (a chatbot), Chess AI, Voice Cloning, LLM Lab, Storyteller). Nodes are navigation — clicking one transitions the camera into the matching section.
 
 Non-negotiable: **the 3D layer is an enhancement, never the only path.** Every node mirrors a conventional route, and the entire site must work without WebGL (accessibility, SEO, mobile) (§11.1, §31 Principle 5).
 
@@ -54,9 +60,9 @@ Explicitly out of scope for V1 (§29): FastAPI/Python backend, CMS, blog, chess 
 
 ## Structure and routing (§10, §15, §16)
 
-Planned routes: `/` (Universe), `/about`, `/experience`, `/ai-ml` + `/ai-ml/[slug]`, `/jtb`, `/chess`, `/contact`, `/login`, `/signup`, `/account`.
+Routes: `/` (Universe), `/about`, `/experience`, `/ai-ml` + `/ai-ml/[slug]`, `/jtb`, `/chess`, `/voice`, `/llm-lab`, `/storyteller`, `/contact`, `/login`, `/signup`, `/account`, plus `/design` (token preview).
 
-Target layout (§15): `app/` routes plus `app/api/{jtb,chess,rewards,contact}`; `components/universe/` kept modular (DataUniverse → UniverseCanvas (composition inside) → Lighting/ParticleField/DataCore/UniverseNode — never one giant 3D component, §16); `lib/supabase/{client,server}.ts` as separate browser/server clients; `content/` for the JTB knowledge base and projects as structured markdown; `supabase/migrations/` for schema.
+Target layout (§15): `app/` routes plus `app/api/{jtb,chess,contact,voice}`; `components/universe/` kept modular (DataUniverse → UniverseCanvas (composition inside) → Lighting/ParticleField/DataCore/UniverseNode — never one giant 3D component, §16); `lib/supabase/{client,server}.ts` as separate browser/server clients; `content/` for the JTB knowledge base and projects as structured markdown; `supabase/migrations/` for schema.
 
 ## Performance and accessibility constraints (§17, §18)
 
