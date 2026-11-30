@@ -1,0 +1,5 @@
+# Machine-local experiment artifacts: commit method + small results only
+data/
+.venv/
+__pycache__/
+*.log
